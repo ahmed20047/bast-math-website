@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id            String         @id @default(cuid())
+  name          String
+  phone         String         @unique
+  passwordHash  String
+  avatarPath    String?
+  bannedUntil   DateTime? // null = not banned; far future = lifetime ban
+  referralCode  String         @unique
+  referredById  String?
+  referrer      Student?       @relation("Referrals", fields: [referredById], references: [id])
+  referrals     Student[]      @relation("Referrals")
+  failedLogins  Int            @default(0)
+  lockedUntil   DateTime? // 3 wrong passwords = locked 30 minutes
+
+  createdAt     DateTime       @default(now())
+  subscriptions Subscription[]
+  receipts      Receipt[]
+  lessonViews   LessonView[]
+  quizAttempts  QuizAttempt[]
+  notifications Notification[]
+  questions     LessonQuestion[]
+  pointsLog     PointsLog[]
+}
+
+model Grade {
+  id       String     @id @default(cuid())
+  slug     String     @unique
+  name     String
+  order    Int        @unique
+  lessons  Lesson[]
+  packages Package[]
+  subscriptions Subscription[]
+}
+
+model Lesson {
+  id          String  @id @default(cuid())
+  gradeId     String
+  grade       Grade   @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  youtubeId   String?
+  isReview    Boolean @default(false)
+  isPreview   Boolean @default(false)
+  order       Int
+  views       LessonView[]
+  quiz        Quiz?
+  questions   LessonQuestion[]
+  pdfPath     String? // ملزمة الدرس
+
+  @@index([gradeId, order])
+}
+
+model LessonView {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  viewCount Int      @default(1)
+  lastWatchedAt DateTime @default(now())
+
+  @@unique([studentId, lessonId])
+  @@index([studentId])
+}
+
+model Package {
+  id            String      @id @default(cuid())
+  gradeId       String
+  grade         Grade       @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  type          String // MONTHLY | THREE_MONTHS | REVIEWS_ONLY
+  pricePiastres Int
+  durationDays  Int
+  isActive      Boolean     @default(true)
+  receipts      Receipt[]
+
+  @@unique([gradeId, type])
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  gradeId   String
+  grade     Grade    @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  type      String // FULL | REVIEWS_ONLY
+  expiresAt DateTime
+  paused    Boolean  @default(false) // admin can freeze a subscription
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, gradeId, type])
+}
+
+model Receipt {
+  id          String    @id @default(cuid())
+  studentId   String
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  packageId   String
+  package     Package   @relation(fields: [packageId], references: [id])
+  imagePath   String
+  couponCode  String? // discount applied at transfer time
+  status      String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  studentNote String?
+  adminNote   String?
+  createdAt   DateTime  @default(now())
+  decidedAt   DateTime?
+
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([studentId, readAt])
+}
+
+model LessonQuestion {
+  id         String    @id @default(cuid())
+  lessonId   String
+  lesson     Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  question   String
+  answer     String?
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([lessonId, createdAt])
+  @@index([studentId])
+}
+
+model PointsLog {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  points    Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([studentId])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Quiz {
+  id           String         @id @default(cuid())
+  lessonId     String         @unique
+  lesson       Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title        String
+  timeLimitMin Int? // optional time limit in minutes — admin sets it
+  questions    QuizQuestion[]
+  attempts     QuizAttempt[]
+}
+
+model QuizQuestion {
+  id           String @id @default(cuid())
+  quizId       String
+  quiz         Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  text         String
+  options      String // JSON array of 4 choices
+  correctIndex Int
+  points       Int    @default(10)
+  order        Int
+
+  @@index([quizId, order])
+}
+
+model QuizAttempt {
+  id            String   @id @default(cuid())
+  quizId        String
+  quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attemptNumber Int      @default(1) // 1 = full marks, 2 = half marks (final)
+  score         Int
+  maxScore      Int
+  createdAt     DateTime @default(now())
+
+  @@index([quizId, score])
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  discountPercent Int
+  grantsFree      Boolean  @default(false) // free-course coupon: instant activation, no admin approval
+  ownerId         String? // personal coupon — redeemable by this student only
+  isActive        Boolean  @default(true)
+  usedCount       Int      @default(0)
+  createdAt       DateTime @default(now())
+}

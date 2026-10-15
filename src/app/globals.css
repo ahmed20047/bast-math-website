@@ -1,26 +1,241 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #0d9488;
+  --primary-foreground: #ffffff;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --card: #111a2c;
+  --muted: #94a3b8;
+  --border: #1e293b;
+  --primary: #14b8a6;
+  --primary-foreground: #042f2e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --font-sans: var(--font-cairo);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-cairo), system-ui, sans-serif;
+}
+
+/* buttons feel squishy when pressed — kids love it */
+button {
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* ===== professional elevation system ===== */
+/* consistent shadow ladder: cards rest, hovers lift, heroes float */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 2px 8px rgb(15 23 42 / 0.04);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow:
+    0 4px 12px rgb(15 23 42 / 0.06),
+    0 12px 32px rgb(13 148 136 / 0.10);
+}
+.dark .card {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 4px 16px rgb(0 0 0 / 0.2);
+}
+.dark .card:hover {
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 0.35),
+    0 16px 40px rgb(20 184 166 / 0.12);
+}
+
+/* brand gradient text for headings */
+.text-brand-gradient {
+  background: linear-gradient(120deg, #0d9488, #0891b2, #7c3aed);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-move 8s ease infinite;
+}
+
+/* soft top glow used by hero sections */
+.hero-glow {
+  position: relative;
+  overflow: hidden;
+}
+.hero-glow::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -6rem;
+  height: 12rem;
+  background: radial-gradient(ellipse at center, rgb(20 184 166 / 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+/* watermark drift paths — chips wander so any screen crop shows one */
+@keyframes wm-drift-0 {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(35vw, 20vh); }
+  50% { transform: translate(10vw, 55vh); }
+  75% { transform: translate(45vw, 30vh); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes wm-drift-1 {
+  0% { transform: translate(0, 0); }
+  30% { transform: translate(-30vw, 35vh); }
+  60% { transform: translate(-45vw, 10vh); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes wm-drift-2 {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(25vw, -8vh); }
+  55% { transform: translate(55vw, 25vh); }
+  80% { transform: translate(20vw, 40vh); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes wm-drift-3 {
+  0% { transform: translate(0, 0); }
+  40% { transform: translate(-20vw, -15vh); }
+  70% { transform: translate(-40vw, 30vh); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes wm-pulse {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.35; }
+}
+
+/* ===== kid-friendly animations ===== */
+
+/* entrance: rise + fade */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* entrance: bouncy pop */
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* gentle floating up & down */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+/* background symbols drifting sideways */
+@keyframes drift {
+  from { transform: translateX(-4vw) translateY(0) rotate(0deg); }
+  50% { transform: translateX(4vw) translateY(-18px) rotate(10deg); }
+  to { transform: translateX(-4vw) translateY(0) rotate(0deg); }
+}
+/* playful wiggle on hover */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+/* moving gradient for hero */
+@keyframes gradient-move {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animate-fade-up { animation: fade-up 0.6s ease-out both; }
+.animate-pop { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-float { animation: float 4s ease-in-out infinite; }
+.animate-wiggle:hover { animation: wiggle 0.4s ease-in-out; }
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-move 6s ease infinite;
+}
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+.delay-6 { animation-delay: 0.6s; }
+
+/* respect kids with motion sensitivity */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== header / top bar ===== */
+
+/* rainbow ribbon flowing along the header's bottom edge */
+@keyframes rainbow-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.header-rainbow {
+  background: linear-gradient(90deg, #f43f5e, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #f43f5e);
+  background-size: 200% 100%;
+  animation: rainbow-flow 6s linear infinite;
+}
+
+/* logo ring: soft pulsing glow */
+@keyframes logo-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35); }
+  50% { box-shadow: 0 0 0 7px rgba(13, 148, 136, 0); }
+}
+.logo-glow { animation: logo-glow 2.5s ease-out infinite; }
+
+/* logo spin on hover */
+@keyframes spin-once {
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.15); }
+  to { transform: rotate(360deg) scale(1); }
+}
+.logo-spin:hover { animation: spin-once 0.6s ease-in-out; }
+
+/* nav links: sliding underline */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  right: 0;
+  height: 2px;
+  width: 0;
+  border-radius: 2px;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+.nav-link:hover::after {
+  width: 100%;
 }

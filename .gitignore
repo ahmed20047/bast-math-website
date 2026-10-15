@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# uploaded receipts
+uploads/
+
+# sqlite database
+prisma/dev.db
+
+# personal files
+CLAUDE.md
+AGENTS.md
+docs/

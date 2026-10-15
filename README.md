@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bast — Math Lessons Platform 📐
 
-## Getting Started
+A subscription-based platform for recorded math lessons, built for Egyptian students from Grade 1 Primary through Grade 3 Preparatory.
 
-First, run the development server:
+Students pick their grade, subscribe to one of three packages (monthly / 3 months / reviews-only), pay through InstaPay or Vodafone Cash, and watch watermarked video lessons. The admin panel handles everything else: lessons, quizzes, payments, students, coupons, and site settings.
+
+**by Ahmed Osama Mohamed**
+
+## Features
+
+- **9 grades**, each with 3 subscription packages and adjustable pricing
+- **Manual payments** — students upload a receipt screenshot, admin approves from the dashboard
+- **Watermarked video player** — a moving name + phone overlay deters and traces leaking
+- **MCQ quizzes** per lesson: 2 attempts (second one graded at half points), random question order, optional timer, answer key after the final attempt
+- **Weekly & monthly competitions** with a live countdown — top 3 automatically receive personal discount coupons
+- **Points & badges** for watching lessons and solving quizzes
+- **Q&A** — students ask questions under a lesson, answered questions become public
+- **In-app notifications** — new lessons, payment approvals/rejections, competition wins
+- **Per-lesson PDF handouts** (subscriber-only downloads)
+- **Referral system** — invite a friend, get reward days when they subscribe
+- **Completion certificates** after finishing every lesson in a grade
+- **Parent weekly reports** — ready-to-send WhatsApp summaries per student
+- **Admin panel** — receipts queue, grades/lessons CRUD, coupons (discount / free-access), ban system, subscription duration control, password resets, payment settings, student export to Excel
+- **Security** — per-account brute-force lockout, per-IP rate limiting, magic-byte upload validation, security headers, timing-safe admin auth
+
+## Stack
+
+- Next.js (App Router, TypeScript) + Tailwind CSS
+- Prisma + SQLite (swap the provider to Postgres when scaling)
+- iron-session for auth (students + admin), bcryptjs for passwords
+- Server Actions for all mutations
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env    # fill SESSION_SECRET + ADMIN_PASSWORD + payment info
+npx prisma db push
+npm run seed
+npm run dev             # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Admin panel lives at `/admin` (password from `.env`). A test student account comes with the seed: `01000000000` / `123456`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- SQLite needs a persistent disk in production — a small VPS or Railway/Render with a volume works, or switch Prisma to Postgres
+- Uploads (receipts, avatars, PDFs) live in `uploads/` and are served only through guarded routes
+- Deployment checklist: generate a fresh `SESSION_SECRET`, set a strong `ADMIN_PASSWORD`, run behind HTTPS
