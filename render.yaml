@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: bast-math-website
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx prisma db push --skip-generate && npx prisma generate && npm run build && npm run seed
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        value: file:./prisma/prod.db
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: INSTAPAY_ADDRESS
+        sync: false
+      - key: VODAFONE_CASH_NUMBER
+        sync: false
+      - key: PAYMENT_NOTE
+        value: اكتب رقم هاتفك في تعليق التحويل
+      - key: SUPPORT_PHONE
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
