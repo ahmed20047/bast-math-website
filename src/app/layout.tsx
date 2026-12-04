@@ -8,6 +8,10 @@ import { SoundEffects } from "@/components/SoundEffects";
 import { PWARegister } from "@/components/PWARegister";
 import { AntiTamper } from "@/components/AntiTamper";
 
+// Session-aware app (login state, per-student data, live countdowns):
+// render per request instead of static prerender.
+export const dynamic = "force-dynamic";
+
 const cairo = Cairo({
   variable: "--font-cairo",
   subsets: ["arabic", "latin"],

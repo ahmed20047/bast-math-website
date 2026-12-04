@@ -6,7 +6,6 @@ import { getStudent } from "@/lib/auth";
 import { LessonCard } from "@/components/LessonCard";
 
 // live DB data — always render at request time
-export const instant = false;
 
 export default async function GradePage({
   params,

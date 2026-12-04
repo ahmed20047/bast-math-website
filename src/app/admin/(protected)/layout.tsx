@@ -3,7 +3,6 @@ import { requireAdmin } from "@/lib/auth";
 import { adminLogoutAction } from "../login/actions";
 
 // private admin area — always renders at request time
-export const instant = false;
 
 export default async function AdminLayout({
   children,

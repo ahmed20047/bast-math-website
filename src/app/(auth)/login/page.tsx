@@ -4,7 +4,6 @@ import { AuthForm } from "@/components/AuthForm";
 import { getStudent } from "@/lib/auth";
 
 // session check on every request
-export const instant = false;
 
 export default async function LoginPage({
   searchParams,

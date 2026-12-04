@@ -5,7 +5,6 @@ import { finalizePeriodsIfDue, getMyPrizes, getRanking, monthEnd, weekEnd, type 
 import { Countdown } from "./Countdown";
 
 // live scores + lazy prize handout — always render at request time
-export const instant = false;
 
 export const metadata = { title: "المتصدّرين 🏆 | بَسْط" };
 

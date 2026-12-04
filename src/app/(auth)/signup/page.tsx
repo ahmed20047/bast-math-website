@@ -5,7 +5,6 @@ import { getStudent } from "@/lib/auth";
 import { getReferralDays } from "@/lib/settings";
 
 // session check on every request
-export const instant = false;
 
 export default async function SignupPage({
   searchParams,

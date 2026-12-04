@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
+  // session-aware app — see layout.tsx force-dynamic (replaces cacheComponents)
   poweredByHeader: false,
   async headers() {
     return [
@@ -28,7 +27,6 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "6mb",
     },
   },
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

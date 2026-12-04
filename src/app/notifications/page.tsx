@@ -10,7 +10,6 @@ import {
 } from "./actions";
 
 // personal notifications — always render at request time
-export const instant = false;
 
 export const metadata = { title: "الإشعارات 🔔 | بَسْط" };
 

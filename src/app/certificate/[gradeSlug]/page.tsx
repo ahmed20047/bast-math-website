@@ -5,7 +5,6 @@ import { requireStudent } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { PrintButton } from "@/components/PrintButton";
 
-export const instant = false;
 
 export default async function CertificatePage({
   params,

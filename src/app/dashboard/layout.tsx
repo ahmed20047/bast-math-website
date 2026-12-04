@@ -1,7 +1,6 @@
 import { requireStudent } from "@/lib/auth";
 
 // private page — always renders at request time, no prerendered shell
-export const instant = false;
 
 export default async function DashboardLayout({
   children,

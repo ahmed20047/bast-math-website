@@ -9,7 +9,6 @@ import { AskQuestion } from "./AskQuestion";
 import { awardPoints } from "@/lib/points";
 
 // access-checked player — always renders at request time
-export const instant = false;
 
 export default async function WatchPage({
   params,

@@ -5,7 +5,6 @@ import { answerQuestionAction } from "./actions";
 import { AnsweredActions } from "./AnsweredActions";
 
 // live questions — always render at request time
-export const instant = false;
 
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-4 py-2.5 outline-none focus:border-primary";

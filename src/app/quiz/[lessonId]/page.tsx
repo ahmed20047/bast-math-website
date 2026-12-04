@@ -7,7 +7,6 @@ import { getQuizAttemptStateAction } from "./actions";
 import { QuizForm } from "./QuizForm";
 
 // server-graded quiz — always renders at request time
-export const instant = false;
 
 export default async function QuizPage({
   params,

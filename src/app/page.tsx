@@ -5,7 +5,6 @@ import { HeroIllustration } from "@/components/HeroIllustration";
 import { getReferralDays } from "@/lib/settings";
 
 // live DB data — always render at request time
-export const instant = false;
 import { Icon } from "@/components/Icon";
 
 const STEPS = [

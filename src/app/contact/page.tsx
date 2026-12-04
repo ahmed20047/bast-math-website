@@ -2,7 +2,6 @@ import { Icon } from "@/components/Icon";
 import { getPaymentSettings } from "@/lib/settings";
 
 // live support number — always render at request time
-export const instant = false;
 
 export const metadata = { title: "تواصل معانا | بَسْط" };
 

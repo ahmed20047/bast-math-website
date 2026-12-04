@@ -4,7 +4,6 @@ import { getPoints } from "@/lib/points";
 import { formatDate } from "@/lib/format";
 
 // live reports — always render at request time
-export const instant = false;
 
 const DAY = 86400000;
 

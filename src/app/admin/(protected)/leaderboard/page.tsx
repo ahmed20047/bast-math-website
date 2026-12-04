@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { saveRewardCodesAction } from "./actions";
 
 // live scores — always render at request time
-export const instant = false;
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 const inputClass =
