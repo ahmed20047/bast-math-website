@@ -70,6 +70,18 @@
   @keyframes pulse{0%{opacity:1;box-shadow:0 0 0 0 rgba(45,212,191,.6)}70%{opacity:.7;box-shadow:0 0 0 12px rgba(45,212,191,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(45,212,191,0)}}
   footer{border-top:1px solid var(--border);padding:26px 0;text-align:center;color:var(--muted);font-size:.85rem}
   @media (prefers-reduced-motion: reduce){ video{display:none} .video-shell{aspect-ratio:1800/1080} .soon .pulse{animation:none} }
+  /* sound toggle — browsers block audible autoplay, so video starts muted
+     and one tap unmutes (the emoji doubles as state indicator) */
+  .video-shell{position:relative}
+  .unmute{
+    position:absolute;bottom:14px;inset-inline-start:14px;z-index:2;
+    width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(0,0,0,.55);color:#fff;font-size:1.45rem;line-height:1;
+    display:grid;place-items:center;backdrop-filter:blur(4px);
+    box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s;
+  }
+  .unmute:hover{transform:scale(1.08)}
+  .unmute.on{background:rgba(13,148,136,.85)}
 </style>
 </head>
 <body>
@@ -87,6 +99,7 @@
 
     <div class="video-shell">
       <video src="/promo.mp4" autoplay muted loop playsinline preload="metadata" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1080'%3E%3Crect width='100%25' height='100%25' fill='%230d9488'/%3E%3C/svg%3E"></video>
+      <button id="unmute" class="unmute" type="button" aria-label="شغّل الصوت">🔇</button>
     </div>
 
     <div class="cta-row">
@@ -111,5 +124,28 @@
 <footer>
   © 2026 بَسْط — دروس الرياضيات · كل الحقوق محفوظة
 </footer>
+<script>
+  (function () {
+    var v = document.querySelector("video"), btn = document.getElementById("unmute");
+    if (!v || !btn) return;
+    btn.addEventListener("click", function () {
+      v.muted = false;
+      v.volume = 1;
+      // the play() call counts as user interaction, so this is never blocked
+      v.play().catch(function () {});
+      btn.classList.add("on");
+      btn.textContent = "🔊";
+      btn.setAttribute("aria-label", "كتم الصوت");
+      // second click re-mutes
+      btn.onclick = function () {
+        v.muted = true;
+        btn.classList.remove("on");
+        btn.textContent = "🔇";
+        btn.setAttribute("aria-label", "شغّل الصوت");
+        btn.onclick = arguments.callee;
+      };
+    });
+  })();
+</script>
 </body>
 </html>
