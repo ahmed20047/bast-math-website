@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { savePaymentSettings, saveReferralDays } from "@/lib/settings";
+import {
+  getLandingMode,
+  saveLandingMode,
+  savePaymentSettings,
+  saveReferralDays,
+} from "@/lib/settings";
 
 export async function savePaymentSettingsAction(formData: FormData) {
   await requireAdmin();
@@ -26,4 +31,12 @@ export async function saveReferralDaysAction(formData: FormData) {
 
   await saveReferralDays(days);
   revalidatePath("/", "layout");
+}
+
+export async function saveLandingModeAction() {
+  await requireAdmin();
+
+  // single button flips the current state — the form shows what it does
+  await saveLandingMode(!(await getLandingMode()));
+  revalidatePath("/admin/payments");
 }

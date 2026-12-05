@@ -61,3 +61,19 @@ export async function savePaymentSettings(settings: PaymentSettings) {
     });
   }
 }
+
+const LANDING_KEY = "platform:landingMode";
+
+/** pre-launch landing page mode — off by default (fresh deploys show the platform) */
+export async function getLandingMode(): Promise<boolean> {
+  const row = await db.setting.findUnique({ where: { key: LANDING_KEY } });
+  return row?.value === "on";
+}
+
+export async function setLandingMode(on: boolean) {
+  await db.setting.upsert({
+    where: { key: LANDING_KEY },
+    update: { value: on ? "on" : "off" },
+    create: { key: LANDING_KEY, value: on ? "on" : "off" },
+  });
+}

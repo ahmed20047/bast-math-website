@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بَسْط | دروس الرياضيات — قريبًا</title>
+<meta name="description" content="منصة بَسْط لدروس الرياضيات من الصف الأول الابتدائي للصف الثالث الإعدادي — دروس مسجلة، مراجعات، واشتراكات شهرية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafaf9; --card:#ffffff; --text:#1c1917; --muted:#57534e;
+    --primary:#0d9488; --primary-dark:#0f766e; --border:#e7e5e4;
+    --radius:1.25rem;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0c0a09; --card:#1c1917; --text:#fafaf9; --muted:#a8a29e; --border:#292524; }
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Cairo',system-ui,sans-serif; background:var(--bg); color:var(--text);
+    min-height:100dvh; display:flex; flex-direction:column;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+  header{border-bottom:1px solid var(--border)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{font-weight:900;font-size:1.5rem;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:.5rem}
+  .logo b{background:linear-gradient(90deg,#0d9488,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{
+    font-size:.8rem;font-weight:700;color:var(--primary);border:1px solid var(--primary);
+    border-radius:999px;padding:.25rem .9rem;background:color-mix(in srgb, var(--primary) 8%, transparent);
+  }
+  .hero{padding:48px 0 64px;text-align:center}
+  .hero h1{font-size:clamp(2rem,6vw,3.5rem);font-weight:900;line-height:1.25}
+  .hero h1 span{
+    background:linear-gradient(90deg,#0d9488,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.sub{color:var(--muted);font-size:1.1rem;max-width:620px;margin:14px auto 0;line-height:1.9}
+  .video-shell{
+    max-width:880px;margin:36px auto 0;border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--border);background:var(--card);
+    box-shadow:0 24px 60px -24px rgba(13,148,136,.35);
+  }
+  video{display:block;width:100%;height:auto}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.05rem;
+    padding:.9rem 2rem;border-radius:999px;text-decoration:none;border:none;cursor:pointer;
+  }
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 10px 30px -10px rgba(13,148,136,.7)}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .features{padding:56px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+  .feature{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:26px 22px;text-align:start;display:flex;flex-direction:column;gap:8px;
+  }
+  .feature .emoji{font-size:1.9rem}
+  .feature h3{font-size:1.1rem;font-weight:900}
+  .feature p{color:var(--muted);font-size:.92rem;line-height:1.8}
+  .soon{
+    text-align:center;padding:32px 20px;border-top:1px solid var(--border);
+  }
+  .soon .pulse{
+    display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#2dd4bf;
+    margin-inline-start:.5rem;animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{0%{opacity:1;box-shadow:0 0 0 0 rgba(45,212,191,.6)}70%{opacity:.7;box-shadow:0 0 0 12px rgba(45,212,191,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+  footer{border-top:1px solid var(--border);padding:26px 0;text-align:center;color:var(--muted);font-size:.85rem}
+  @media (prefers-reduced-motion: reduce){ video{display:none} .video-shell{aspect-ratio:1800/1080} .soon .pulse{animation:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="/">📐 <b>بَسْط</b></a>
+    <span class="badge">قريبًا</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>الرياضيات <span>بَسْط ناها ليك</span> 💪</h1>
+    <p class="sub">منصة دروس الرياضيات من الصف الأول الابتدائي للصف الثالث الإعدادي — دروس مسجلة، مراجعات شاملة، وامتحانات على كل درس. ادرس في وقتك، وكرر الدرس زي ما تحب.</p>
+
+    <div class="video-shell">
+      <video src="/promo.mp4" autoplay muted loop playsinline preload="metadata" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1080'%3E%3Crect width='100%25' height='100%25' fill='%230d9488'/%3E%3C/svg%3E"></video>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://wa.me/01000000000" target="_blank" rel="noopener">💬 اسأل عن المنصة على واتساب</a>
+      <a class="btn btn-ghost" href="#features">شوف فيها إيه</a>
+    </div>
+  </section>
+
+  <section class="features wrap" id="features">
+    <div class="feature"><span class="emoji">📚</span><h3>9 صفوف دراسية</h3><p>من الأول الابتدائي للثالث الإعدادي — كل درس متسجل بجودة عالية وشرح واضح خطوة بخطوة.</p></div>
+    <div class="feature"><span class="emoji">📝</span><h3>امتحانات ومتابعة</h3><p>امتحان MCQ على كل درس، محاولتين لكل امتحان، ودرجات بتوصل لأولياء الأمور.</p></div>
+    <div class="feature"><span class="emoji">🏆</span><h3>مسابقات أسبوعية</h3><p>مسابقات أسبوعية وشهرية على المجموعة — أوائل المسابقة بياخدوا كوبونات خصم خاصة.</p></div>
+    <div class="feature"><span class="emoji">🎓</span><h3>اشتراك مرن</h3><p>شهري، 3 شهور، أو مراجعات بس — إللي يناسبك. وفي شهادات إتمام لكل صف.</p></div>
+  </section>
+
+  <div class="soon">
+    <h2>المنصة بتجهّز دلوقتي<span class="pulse"></span></h2>
+    <p style="color:var(--muted);margin-top:8px">متجريش على حاجة — أول ما نفتح، هن announc على واتساب.</p>
+  </div>
+</main>
+
+<footer>
+  © 2026 بَسْط — دروس الرياضيات · كل الحقوق محفوظة
+</footer>
+</body>
+</html>

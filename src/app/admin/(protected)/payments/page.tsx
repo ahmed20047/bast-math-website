@@ -1,14 +1,15 @@
-import { getPaymentSettings, getReferralDays } from "@/lib/settings";
-import { savePaymentSettingsAction, saveReferralDaysAction } from "./actions";
+import { getLandingMode, getPaymentSettings, getReferralDays } from "@/lib/settings";
+import { saveLandingModeAction, savePaymentSettingsAction, saveReferralDaysAction } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-4 py-2.5 outline-none focus:border-primary";
 
 export default async function AdminPaymentsPage() {
-  const [settings, referralDays] = await Promise.all([
+  const [settings, referralDays, landingMode] = await Promise.all([
     getPaymentSettings(),
     getReferralDays(),
+    getLandingMode(),
   ]);
 
   return (
@@ -92,6 +93,25 @@ export default async function AdminPaymentsPage() {
           />
         </label>
         <SubmitButton className="self-start">💾 حفظ المكافأة</SubmitButton>
+      </form>
+
+      <form action={saveLandingModeAction} className="mt-6 flex flex-col gap-4 rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-lg font-black">🚧 صفحة «قريبًا» (Landing)</h2>
+        <p className="text-sm text-muted">
+          لو مفعّلة، أي زائر بيوع له صفحة «المنصة بتجهّز» بدل المنصة نفسها — انت ولوحة الإدارة بتضلوا تدخلوا عادي.
+          التغيير بياخد حتى ٣٠ ثانية عشان يظهر للزوار.
+        </p>
+        <p className="text-sm font-bold">
+          الحالة دلوقتي:{" "}
+          {landingMode ? (
+            <span className="text-primary">مفعّلة — الزوار بيشوفوا صفحة قريبًا</span>
+          ) : (
+            <span className="text-muted">متوقفة — المنصة ظاهرة للجميع</span>
+          )}
+        </p>
+        <SubmitButton className="self-start">
+          {landingMode ? "▶️ أرجِع المنصة للزوار" : "🚧 فعّل صفحة قريبًا"}
+        </SubmitButton>
       </form>
     </div>
   );
