@@ -7,6 +7,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { SoundEffects } from "@/components/SoundEffects";
 import { PWARegister } from "@/components/PWARegister";
 import { AntiTamper } from "@/components/AntiTamper";
+import { ScrollTop } from "@/components/ScrollTop";
 
 // Session-aware app (login state, per-student data, live countdowns):
 // render per request instead of static prerender.
@@ -18,6 +19,7 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "بَسْط | دروس الرياضيات",
   manifest: "/manifest.webmanifest",
   description:
@@ -59,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <WhatsAppButton />
+        <ScrollTop />
         <SoundEffects />
         <PWARegister />
         <AntiTamper />

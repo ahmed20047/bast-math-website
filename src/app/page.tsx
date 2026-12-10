@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { FloatingMath } from "@/components/FloatingMath";
 import { HeroIllustration } from "@/components/HeroIllustration";
+import { Reveal } from "@/components/Reveal";
+import { StatCounter } from "@/components/StatCounter";
 import { getReferralDays } from "@/lib/settings";
 
 // live DB data — always render at request time
@@ -25,6 +27,34 @@ const GRADE_COLORS = [
   "from-sky-400 to-sky-500",
   "from-violet-400 to-violet-500",
   "from-fuchsia-400 to-fuchsia-500",
+];
+
+// questions parents and students actually ask — matched to the payment flow
+const FAQS = [
+  {
+    q: "ادفع إزاي؟",
+    a: "إنستاباي أو فودافون كاش — بعد التحويل بصوّر الإيصال وارفع الصورة من صفحة الاشتراك، وخلص! أول ما الإدارة تراجع التحويل بتفتحلك الدروس فورًا.",
+  },
+  {
+    q: "الاشتراك بياخد قد إيه؟",
+    a: "فيه 3 باقات لكل صف: شهرية، 3 شهور (بتوفرلك أكتر)، وباقة مراجعات لو عايز المراجعات بس. الأسعار بتظهر على صفحة كل صف.",
+  },
+  {
+    q: "الدروس بتتفتح امتى بالظبط؟",
+    a: "أول ما يتمت الموافقة على إيصالك — بيوصلك إشعار في المنصة ورسالة على واتساب لو سجلت رقمك. عادة المراجعة بتاخد وقت قصير جدًا في مواعيد العمل.",
+  },
+  {
+    q: "أقدر أشوف الدروس على إيه؟",
+    a: "أي موبايل أو كمبيوتر — المنصة بتشتغل على المتصفح مباشرة، وبتقدر تثبّتها كتطبيق على الموبايل من المتصفح نفسه. الدروس متسجلة فتشوفها في وقتك وتكررها زي ما تحب.",
+  },
+  {
+    q: "لو حصلت مشكلة في الدفع؟",
+    a: "كلّم الدعم على واتساب من زرار التواصل اللي في الموقع — هنلاقي حل. وفيه سياسة استرجاع واضحة تحب ترجع لها في أي وقت.",
+  },
+  {
+    q: "فيه دروس مجانية أجرب بيها؟",
+    a: "أيوه! في كل صف فيه درس مجاني بمعاينة — بصوّر على «درس مجاني» في صفحة الصف وشوف أسلوب الشرح قبل ما تدفع أي حاجة.",
+  },
 ];
 
 export default async function HomePage() {
@@ -78,16 +108,16 @@ export default async function HomePage() {
           </div>
           <HeroIllustration className="mx-auto w-full max-w-md animate-float drop-shadow-xl" />
 
-          {/* social proof */}
+          {/* social proof — animated count-up */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm font-bold">
             <span className="rounded-full bg-primary/10 px-4 py-1.5 text-primary">
-              👥 {studentsCount.toLocaleString("ar-EG")} طالب انضم لينا
+              👥 <StatCounter value={studentsCount} /> طالب انضم لينا
             </span>
             <span className="rounded-full bg-amber-500/10 px-4 py-1.5 text-amber-500">
-              📚 {lessonsCount.toLocaleString("ar-EG")} درس متاح
+              📚 <StatCounter value={lessonsCount} /> درس متاح
             </span>
             <span className="rounded-full bg-green-500/10 px-4 py-1.5 text-green-500">
-              ✅ {activeSubs.toLocaleString("ar-EG")} اشتراك نشط
+              ✅ <StatCounter value={activeSubs} /> اشتراك نشط
             </span>
           </div>
 
@@ -106,11 +136,11 @@ export default async function HomePage() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {grades.map((grade, i) => (
-            <Link
-              key={grade.id}
-              href={`/grades/${grade.slug}`}
-              className={`card animate-fade-up group p-6 hover:-translate-y-1 delay-${(i % 6) + 1}`}
-            >
+            <Reveal key={grade.id} delay={(i % 6) * 60}>
+              <Link
+                href={`/grades/${grade.slug}`}
+                className="card group block h-full p-6 hover:-translate-y-1"
+              >
               <div className="flex items-center gap-4">
                 <span
                   className={`animate-wiggle grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${GRADE_COLORS[i % GRADE_COLORS.length]} text-xl font-black text-white shadow-md`}
@@ -134,7 +164,8 @@ export default async function HomePage() {
                   ←
                 </span>
               </div>
-            </Link>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -147,17 +178,37 @@ export default async function HomePage() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, i) => (
-            <div
-              key={step.n}
-              className={`card animate-pop delay-${i + 1} p-6 text-center hover:-translate-y-1`}
-            >
-              <Icon name={step.icon} size={48} animated className="mx-auto drop-shadow-md" />
-              <span className="mx-auto mt-3 grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-black text-primary-foreground">
-                {step.n}
-              </span>
-              <h3 className="mt-2 font-bold">{step.title}</h3>
-              <p className="mt-1 text-sm text-muted">{step.desc}</p>
-            </div>
+            <Reveal key={step.n} delay={i * 90}>
+              <div className="card h-full p-6 text-center hover:-translate-y-1">
+                <Icon name={step.icon} size={48} animated className="mx-auto drop-shadow-md" />
+                <span className="mx-auto mt-3 grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-black text-primary-foreground">
+                  {step.n}
+                </span>
+                <h3 className="mt-2 font-bold">{step.title}</h3>
+                <p className="mt-1 text-sm text-muted">{step.desc}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ — the questions parents ask before paying */}
+      <section className="mt-16 faq">
+        <h2 className="mb-6 flex items-center gap-2 text-2xl font-black">
+          أسئلة بتتكرر كتير
+          <Icon name="bulb" size={28} animated />
+        </h2>
+        <div className="flex flex-col gap-3">
+          {FAQS.map((f, i) => (
+            <Reveal key={f.q} delay={i * 50}>
+              <details>
+                <summary>
+                  {f.q}
+                  <span className="faq-arrow">◀</span>
+                </summary>
+                <p className="faq-body">{f.a}</p>
+              </details>
+            </Reveal>
           ))}
         </div>
       </section>

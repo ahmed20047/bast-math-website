@@ -239,3 +239,66 @@ button:active:not(:disabled) {
 .nav-link:hover::after {
   width: 100%;
 }
+
+/* ===== scroll reveal (see components/Reveal.tsx) ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+}
+.reveal-shown {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ===== FAQ accordion (native <details>, no JS) ===== */
+.faq details {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  transition: border-color 0.2s ease;
+}
+.faq details[open] {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+.faq details:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  font-weight: bold;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary .faq-arrow {
+  transition: transform 0.25s ease;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.faq details[open] .faq-arrow {
+  transform: rotate(90deg);
+}
+.faq .faq-body {
+  padding: 0 1.25rem 1rem;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+/* keep numerals steady while counters animate */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
