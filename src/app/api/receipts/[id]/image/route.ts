@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { isAdmin } from "@/lib/auth";
+import { isStaff } from "@/lib/auth";
 
 const MIME: Record<string, string> = {
   png: "image/png",
@@ -14,7 +14,8 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!(await isAdmin())) {
+  // moderators approve receipts, so they must be able to view the screenshots
+  if (!(await isStaff())) {
     return new NextResponse("Unauthorized", { status: 404 });
   }
 

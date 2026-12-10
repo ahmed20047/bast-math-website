@@ -1,27 +1,36 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
-import { adminLogoutAction } from "../login/actions";
+import { requireStaff } from "@/lib/auth";
 
-// private admin area — always renders at request time
+// private admin area — always renders at request time. Access is role-based:
+// the logged-in account needs MODERATOR or ADMIN (verified in lib/auth).
 
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
+  const staff = await requireStaff();
 
-  const links = [
-    { href: "/admin", label: "الرئيسية" },
-    { href: "/admin/receipts", label: "طلبات الدفع" },
-    { href: "/admin/grades", label: "الصفوف والدروس" },
-    { href: "/admin/coupons", label: "الكوبونات" },
-    { href: "/admin/questions", label: "أسئلة الطلاب" },
-    { href: "/admin/reports", label: "تقارير الأهالي" },
-    { href: "/admin/leaderboard", label: "المتصدّرين" },
-    { href: "/admin/payments", label: "وسائل الدفع" },
-    { href: "/admin/students", label: "الطلاب" },
-  ];
+  // moderators only see their daily work areas; admins see everything
+  const links =
+    staff.role === "ADMIN"
+      ? [
+          { href: "/admin", label: "الرئيسية" },
+          { href: "/admin/receipts", label: "طلبات الدفع" },
+          { href: "/admin/questions", label: "أسئلة الطلاب" },
+          { href: "/admin/grades", label: "الصفوف والدروس" },
+          { href: "/admin/coupons", label: "الكوبونات" },
+          { href: "/admin/reports", label: "تقارير الأهالي" },
+          { href: "/admin/leaderboard", label: "المتصدّرين" },
+          { href: "/admin/payments", label: "الإعدادات" },
+          { href: "/admin/students", label: "الطلاب" },
+          { href: "/admin/staff", label: "المشرفين والأدمن" },
+        ]
+      : [
+          { href: "/admin", label: "الرئيسية" },
+          { href: "/admin/receipts", label: "طلبات الدفع" },
+          { href: "/admin/questions", label: "أسئلة الطلاب" },
+        ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -37,9 +46,14 @@ export default async function AdminLayout({
             </Link>
           ))}
         </nav>
-        <form action={adminLogoutAction}>
-          <button className="text-sm text-muted hover:text-red-500">خروج</button>
-        </form>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+            {staff.role === "ADMIN" ? "أدمن" : "مشرف"} · {staff.name}
+          </span>
+          <Link href="/dashboard" className="text-sm text-muted hover:text-primary">
+            حسابي ←
+          </Link>
+        </div>
       </div>
       {children}
     </div>

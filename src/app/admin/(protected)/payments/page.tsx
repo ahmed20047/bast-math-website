@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { getLandingMode, getPaymentSettings, getReferralDays } from "@/lib/settings";
 import { saveLandingModeAction, savePaymentSettingsAction, saveReferralDaysAction } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -6,6 +7,7 @@ const inputClass =
   "w-full rounded-xl border border-border bg-background px-4 py-2.5 outline-none focus:border-primary";
 
 export default async function AdminPaymentsPage() {
+  await requireAdmin();
   const [settings, referralDays, landingMode] = await Promise.all([
     getPaymentSettings(),
     getReferralDays(),

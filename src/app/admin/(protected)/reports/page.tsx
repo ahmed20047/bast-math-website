@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getPoints } from "@/lib/points";
@@ -33,6 +34,7 @@ function buildReport(name: string, stats: {
 }
 
 export default async function AdminReportsPage() {
+  await requireAdmin();
   const weekStart = new Date(Date.now() - 7 * DAY);
   const now = new Date();
 

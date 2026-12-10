@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate, PACKAGE_LABELS } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
@@ -45,6 +46,7 @@ function lockMinutes(lockedUntil: Date | null) {
 }
 
 export default async function AdminStudentsPage() {
+  await requireAdmin();
   const students = await db.student.findMany({
     include: {
       subscriptions: { include: { grade: true }, orderBy: { expiresAt: "desc" } },

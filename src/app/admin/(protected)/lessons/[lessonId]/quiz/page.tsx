@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -11,6 +12,7 @@ export default async function AdminQuizPage({
 }: {
   params: Promise<{ lessonId: string }>;
 }) {
+  await requireAdmin();
   const { lessonId } = await params;
   const lesson = await db.lesson.findUnique({
     where: { id: lessonId },

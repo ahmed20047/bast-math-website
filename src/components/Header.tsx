@@ -49,6 +49,16 @@ async function HeaderInner() {
               )}
             </Link>
           )}
+          {student && student.role !== "STUDENT" && (
+            <Link
+              href="/admin"
+              title="لوحة الإدارة"
+              aria-label="لوحة الإدارة"
+              className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary transition-transform hover:scale-105"
+            >
+              ⚙️ الإدارة
+            </Link>
+          )}
           <Link
             href="/leaderboard"
             title="المتصدّرين"

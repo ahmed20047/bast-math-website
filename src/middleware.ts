@@ -51,9 +51,10 @@ export async function middleware(req: NextRequest) {
   }
 
   if (pathname.startsWith("/admin")) {
-    if (pathname === "/admin/login") return NextResponse.next();
-    if (!req.cookies.get("bast_admin")?.value) {
-      return NextResponse.redirect(new URL("/admin/login", req.url));
+    // admin area is role-based on the student session — middleware only does
+    // the cheap cookie check; the layout + pages verify the actual role.
+    if (!req.cookies.get("bast_student")?.value) {
+      return NextResponse.redirect(new URL("/login?next=/admin", req.url));
     }
     return NextResponse.next();
   }

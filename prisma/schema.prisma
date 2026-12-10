@@ -7,6 +7,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// platform roles — role-based admin replaces the old shared admin password:
+// STUDENT default, MODERATOR handles receipts + questions, ADMIN everything
+enum Role {
+  STUDENT
+  MODERATOR
+  ADMIN
+}
+
 model Student {
   id            String         @id @default(cuid())
   name          String
@@ -20,6 +28,7 @@ model Student {
   referrals     Student[]      @relation("Referrals")
   failedLogins  Int            @default(0)
   lockedUntil   DateTime? // 3 wrong passwords = locked 30 minutes
+  role          Role           @default(STUDENT)
 
   createdAt     DateTime       @default(now())
   subscriptions Subscription[]

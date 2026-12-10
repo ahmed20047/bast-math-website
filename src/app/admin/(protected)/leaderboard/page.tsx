@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { saveRewardCodesAction } from "./actions";
@@ -9,6 +10,7 @@ const inputClass =
   "w-full rounded-xl border border-border bg-background px-4 py-2.5 outline-none focus:border-primary";
 
 export default async function AdminLeaderboardPage() {
+  await requireAdmin();
   const [bestPerQuiz, rewardRows] = await Promise.all([
     db.quizAttempt.groupBy({ by: ["studentId", "quizId"], _max: { score: true } }),
     db.setting.findMany({

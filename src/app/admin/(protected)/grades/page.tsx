@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
@@ -8,6 +9,7 @@ import {
 } from "./actions";
 
 export default async function AdminGradesPage() {
+  await requireAdmin();
   const grades = await db.grade.findMany({
     orderBy: { order: "asc" },
     include: {

@@ -4,12 +4,12 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { applySubscription, rewardReferral } from "@/lib/access";
 import { notifyStudent } from "@/lib/notifications";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { unlink } from "fs/promises";
 import path from "path";
 
 export async function approveReceiptAction(receiptId: string) {
-  await requireAdmin();
+  await requireStaff();
 
   const receipt = await db.receipt.findUnique({ where: { id: receiptId } });
   if (!receipt || receipt.status !== "PENDING") return;
@@ -47,7 +47,7 @@ export async function approveReceiptAction(receiptId: string) {
 }
 
 export async function rejectReceiptAction(receiptId: string, adminNote: string) {
-  await requireAdmin();
+  await requireStaff();
 
   const receipt = await db.receipt.findUnique({ where: { id: receiptId } });
   if (!receipt || receipt.status !== "PENDING") return;
@@ -68,7 +68,7 @@ export async function rejectReceiptAction(receiptId: string, adminNote: string) 
 }
 
 export async function deleteReceiptAction(receiptId: string) {
-  await requireAdmin();
+  await requireStaff();
 
   const receipt = await db.receipt.findUnique({ where: { id: receiptId } });
   if (!receipt) return;

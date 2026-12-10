@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { createCouponAction, toggleCouponAction, deleteCouponAction } from "./actions";
 
 export default async function AdminCouponsPage() {
+  await requireAdmin();
   const coupons = await db.coupon.findMany({ orderBy: { createdAt: "desc" } });
 
   return (

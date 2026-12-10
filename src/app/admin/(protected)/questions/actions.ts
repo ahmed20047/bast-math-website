@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { notifyStudent } from "@/lib/notifications";
 
 /** admin answers a student question — the student gets a notification */
 export async function answerQuestionAction(formData: FormData) {
-  await requireAdmin();
+  await requireStaff();
 
   const questionId = String(formData.get("questionId") ?? "");
   const answer = String(formData.get("answer") ?? "").trim();
@@ -36,7 +36,7 @@ export async function answerQuestionAction(formData: FormData) {
 
 /** admin edits an already-posted reply (no re-notification) */
 export async function updateAnswerAction(formData: FormData) {
-  await requireAdmin();
+  await requireStaff();
 
   const questionId = String(formData.get("questionId") ?? "");
   const answer = String(formData.get("answer") ?? "").trim();
@@ -52,7 +52,7 @@ export async function updateAnswerAction(formData: FormData) {
 
 /** admin removes a question (and its reply) entirely */
 export async function deleteQuestionAdminAction(questionId: string) {
-  await requireAdmin();
+  await requireStaff();
   await db.lessonQuestion.delete({ where: { id: questionId } });
   revalidatePath("/admin/questions");
 }
