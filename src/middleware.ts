@@ -44,15 +44,11 @@ async function isLandingMode(req: NextRequest): Promise<boolean> {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // pre-launch landing mode — only when the flag is ON
-  if (await isLandingMode(req)) {
-    // rewrite (URL stays "/") — never redirect, so students see a clean address
-    return NextResponse.rewrite(new URL("/landing.html", req.url));
-  }
-
+  // auth gates first — they must win over the landing rewrite below, or the
+  // admin panel would serve the coming-soon page and staff couldn't log in
+  // (admin access is role-based on the student session, so /login must work).
   if (pathname.startsWith("/admin")) {
-    // admin area is role-based on the student session — middleware only does
-    // the cheap cookie check; the layout + pages verify the actual role.
+    // cheap cookie check; the layout + pages verify the actual role
     if (!req.cookies.get("bast_student")?.value) {
       return NextResponse.redirect(new URL("/login?next=/admin", req.url));
     }
@@ -72,15 +68,31 @@ export async function middleware(req: NextRequest) {
       login.searchParams.set("next", pathname);
       return NextResponse.redirect(login);
     }
+    return NextResponse.next();
+  }
+
+  // pre-launch landing mode — only when the flag is ON. Runs last so staff
+  // areas above are unaffected; /login is excluded in the matcher so staff
+  // can always reach the admin panel while the landing page is up.
+  if (await isLandingMode(req)) {
+    // rewrite (URL stays "/") — never redirect, so students see a clean address
+    return NextResponse.rewrite(new URL("/landing.html", req.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  // run on everything EXCEPT: the admin panel, APIs, Next internals, and the
-  // landing assets themselves — those must stay reachable while mode is ON.
   matcher: [
-    "/((?!api|admin|_next/static|_next/image|landing\\.html|promo\\.mp4|favicon\\.ico|robots\\.txt|sitemap\\.xml|icon\\.svg|manifest\\.webmanifest).*)",
+    // auth gates — real HTTP redirect before rendering starts
+    "/admin/:path*",
+    "/dashboard/:path*",
+    "/notifications/:path*",
+    "/quiz/:path*",
+    "/certificate/:path*",
+    "/grades/:path/subscribe",
+    // landing rewrite: every public page EXCEPT admin/login (staff auth),
+    // APIs, Next internals, and the landing assets themselves
+    "/((?!api|admin|login|logout|_next/static|_next/image|landing\\.html|promo\\.mp4|favicon\\.ico|robots\\.txt|sitemap\\.xml|icon\\.svg|manifest\\.webmanifest).*)",
   ],
 };
