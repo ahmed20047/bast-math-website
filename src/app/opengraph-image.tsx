@@ -25,7 +25,7 @@ async function loadArabicFont() {
 
 export default async function OGImage() {
   const font = await loadArabicFont();
-  const fonts = font ? [{ name: "cairo", data: font, weight: "700" as const }] : [];
+  const fonts = font ? [{ name: "cairo", data: font, weight: 700 as const }] : [];
 
   return new ImageResponse(
     (
