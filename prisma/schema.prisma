@@ -30,6 +30,7 @@ model Student {
   lockedUntil   DateTime? // 3 wrong passwords = locked 30 minutes
   role          Role           @default(STUDENT)
   lastSeenAt    DateTime? // student presence — updated by the heartbeat endpoint
+  currentPath   String? // last heartbeat page — "what are they viewing right now" (admin-only display)
 
   createdAt     DateTime       @default(now())
   subscriptions Subscription[]

@@ -16,7 +16,12 @@ export function PWARegister() {
     let stopped = false;
     const ping = () => {
       if (stopped || document.visibilityState === "hidden") return;
-      fetch("/api/presence", { method: "POST", keepalive: true }).catch(() => {});
+      fetch("/api/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: location.pathname }),
+        keepalive: true,
+      }).catch(() => {});
     };
     ping();
     const timer = setInterval(ping, 30_000);

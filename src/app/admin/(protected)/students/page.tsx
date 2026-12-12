@@ -62,6 +62,55 @@ export default async function AdminStudentsPage() {
     !!s.lastSeenAt && now.getTime() - s.lastSeenAt.getTime() < 90_000;
   const onlineCount = students.filter(isOnline).length;
 
+  // resolve "what is each online student viewing right now?" — only for the
+  // online ones, so a big roster costs nothing extra
+  const onlineIds = students.filter(isOnline).map((s) => s.id);
+  const lessonsForWatched = onlineIds.length
+    ? await db.lesson.findMany({
+        include: { grade: true },
+      })
+    : [];
+  const lessonById = new Map(lessonsForWatched.map((l) => [l.id, l]));
+  const gradeBySlug = new Map(
+    (await db.grade.findMany()).map((g) => [g.slug, g.name])
+  );
+
+  const activityLabel = (path: string | null): string => {
+    if (!path) return "متصفح المنصة";
+    const watch = /^\/watch\/([^/]+)$/.exec(path);
+    if (watch) {
+      const l = lessonById.get(watch[1]);
+      return l ? `🎬 بيشاهد: ${l.title} — ${l.grade.name}` : "🎬 بيشاهد درس";
+    }
+    const quiz = /^\/quiz\/([^/]+)$/.exec(path);
+    if (quiz) {
+      const l = lessonById.get(quiz[1]);
+      return l ? `📝 بيحل امتحان: ${l.title} — ${l.grade.name}` : "📝 بيحل امتحان";
+    }
+    const subscribe = /^\/grades\/([^/]+)\/subscribe$/.exec(path);
+    if (subscribe) {
+      const g = gradeBySlug.get(subscribe[1]);
+      return g ? `💳 في صفحة اشتراك: ${g}` : "💳 في صفحة الاشتراك";
+    }
+    const grade = /^\/grades\/([^/]+)$/.exec(path);
+    if (grade) {
+      const g = gradeBySlug.get(grade[1]);
+      if (g) return `📚 في صفحة: ${g}`;
+    }
+    const statics: Record<string, string> = {
+      "/": "🏠 في الصفحة الرئيسية",
+      "/dashboard": "📊 في لوحته",
+      "/dashboard/settings": "⚙️ في إعدادات حسابه",
+      "/notifications": "🔔 بيشوف الإشعارات",
+      "/leaderboard": "🏆 بيشوف المتصدّرين",
+      "/login": "🔑 صفحة الدخول",
+      "/signup": "✍️ بيعمل حساب جديد",
+      "/contact": "💬 في صفحة التواصل",
+      "/about": "👨‍🏫 بيشوف صفحة المدرس",
+    };
+    return statics[path] ?? "متصفح المنصة";
+  };
+
   return (
     <div>
       <h1 className="text-2xl font-black">
@@ -127,7 +176,9 @@ export default async function AdminStudentsPage() {
                     </p>
                     <p dir="ltr" className="text-sm text-muted">{student.phone}</p>
                     <p className="text-xs text-muted">
-                      {online ? "🖱️ بيتصفح دلوقتي" : `🕓 آخر ظهور: ${lastSeenLabel(student.lastSeenAt)}`}
+                      {online
+                        ? activityLabel(student.currentPath)
+                        : `🕓 آخر ظهور: ${lastSeenLabel(student.lastSeenAt)}`}
                     </p>
                   </div>
                 </div>
