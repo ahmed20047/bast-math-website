@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
+import { notifyStudent } from "@/lib/notifications";
 
 /** teacher accepts — the chat becomes two-way and the student is told */
 export async function acceptThreadAction(formData: FormData) {
