@@ -18,6 +18,7 @@ export default async function AdminLayout({
           { href: "/admin", label: "الرئيسية" },
           { href: "/admin/receipts", label: "طلبات الدفع" },
           { href: "/admin/questions", label: "أسئلة الطلاب" },
+          { href: "/admin/support", label: "رسايل الطلاب" },
           { href: "/admin/grades", label: "الصفوف والدروس" },
           { href: "/admin/coupons", label: "الكوبونات" },
           { href: "/admin/reports", label: "تقارير الأهالي" },
@@ -30,6 +31,7 @@ export default async function AdminLayout({
           { href: "/admin", label: "الرئيسية" },
           { href: "/admin/receipts", label: "طلبات الدفع" },
           { href: "/admin/questions", label: "أسئلة الطلاب" },
+          { href: "/admin/support", label: "رسايل الطلاب" },
         ];
 
   return (

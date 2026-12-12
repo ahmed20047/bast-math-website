@@ -51,12 +51,15 @@ export default async function AdminHomePage() {
   const maxSignups = Math.max(1, ...dailySignups);
   const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
+  const pendingSupport = await db.supportThread.count({ where: { status: "PENDING" } });
+
   const stats = [
     { label: "طلبات دفع مستنية", value: pendingReceipts, href: "/admin/receipts", hot: pendingReceipts > 0 },
     { label: "طلاب مسجلين", value: studentsCount, href: "/admin/students" },
     { label: "اشتراكات نشطة", value: activeSubs, href: "/admin/students" },
     { label: "صفوف", value: gradesCount, href: "/admin/grades" },
     { label: "🟢 أونلاين دلوقتي", value: onlineNow, href: "/admin/students" },
+    { label: "💬 رسايل مستنية موافقة", value: pendingSupport, href: "/admin/support", hot: pendingSupport > 0 },
   ];
 
   return (

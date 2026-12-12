@@ -49,6 +49,16 @@ async function HeaderInner() {
               )}
             </Link>
           )}
+          {student && (
+            <Link
+              href="/support"
+              title="كلم المستر"
+              aria-label="كلم المستر"
+              className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary transition-transform hover:scale-105"
+            >
+              💬 كلم المستر
+            </Link>
+          )}
           {student && student.role !== "STUDENT" && (
             <Link
               href="/admin"

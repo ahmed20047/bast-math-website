@@ -39,6 +39,7 @@ model Student {
   quizAttempts  QuizAttempt[]
   notifications Notification[]
   questions     LessonQuestion[]
+  supportThreads SupportThread[]
   pointsLog     PointsLog[]
 }
 
@@ -154,6 +155,35 @@ model LessonQuestion {
 
   @@index([lessonId, createdAt])
   @@index([studentId])
+}
+
+// "كلم المستر" — student opens a support thread; the teacher must ACCEPT
+// before the chat becomes two-way (moderation gate the admin asked for).
+model SupportThread {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  // first message is stored on the thread so the admin sees it in the queue
+  subject    String
+  status     String   @default("PENDING") // PENDING | OPEN | REJECTED | CLOSED
+  decidedBy  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  messages   SupportMessage[]
+
+  @@index([status, updatedAt])
+  @@index([studentId])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  threadId  String
+  thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender    String        // "student" | "staff"
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model PointsLog {
