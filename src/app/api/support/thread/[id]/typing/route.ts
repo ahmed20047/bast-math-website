@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getStudent, isStaff } from "@/lib/auth";
 
-// "I'm typing" heartbeat — the flag lives 6s server-side, refreshed on each
-// keystroke burst (client throttles to one call per 3s).
+// "I'm typing" heartbeat + live draft preview. The flag lives 6s server-side
+// (client refreshes ~every 2-3s while typing); an empty draft explicitly stops
+// the indicator (cleared on send or when the input is emptied).
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
@@ -21,9 +22,27 @@ export async function POST(
   // students can only type into OPEN threads; staff type into OPEN too
   if (thread.status !== "OPEN") return NextResponse.json({}, { status: 409 });
 
+  let draft = undefined as string | undefined;
+  try {
+    const body = (await request.json()) as { draft?: string };
+    if (typeof body?.draft === "string") draft = body.draft.slice(0, 1000);
+  } catch {
+    // no body — plain typing ping
+  }
+
+  const now = new Date();
+  const who = staff ? "staff" : "student";
+
   await db.supportThread.update({
     where: { id },
-    data: { typingSince: new Date(), typingBy: staff ? "staff" : "student" },
+    data:
+      draft === ""
+        ? { typingSince: null, typingBy: null, typingDraft: null } // explicit stop
+        : {
+            typingSince: now,
+            typingBy: who,
+            ...(draft !== undefined ? { typingDraft: draft } : {}),
+          },
   });
 
   return NextResponse.json(
