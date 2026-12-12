@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
-import { notifyStudent } from "@/lib/notifications";
 
 /** teacher accepts — the chat becomes two-way and the student is told */
 export async function acceptThreadAction(formData: FormData) {
@@ -57,7 +56,8 @@ export async function rejectThreadAction(formData: FormData) {
   revalidatePath("/support");
 }
 
-/** staff replies inside an OPEN thread */
+/** staff replies inside an OPEN thread — lands silently in the live chat,
+ *  no bell notification (the student sees it arrive in «كلم المستر») */
 export async function staffReplyAction(formData: FormData) {
   const staff = await requireStaff();
 
@@ -75,13 +75,6 @@ export async function staffReplyAction(formData: FormData) {
     where: { id: threadId },
     data: { updatedAt: new Date() },
   });
-
-  await notifyStudent(
-    thread.studentId,
-    "💬 المستر رد عليك!",
-    body.slice(0, 90) + (body.length > 90 ? "…" : ""),
-    "/support"
-  );
 
   revalidatePath("/admin/support");
   revalidatePath("/support");

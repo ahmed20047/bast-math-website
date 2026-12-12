@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
-import { notifyStudent } from "@/lib/notifications";
 
 const MAX_LEN = 1000;
 
@@ -53,21 +52,8 @@ export async function studentReplyAction(formData: FormData) {
     data: { updatedAt: new Date() },
   });
 
-  // tell the staff a reply landed
-  const admins = await db.student.findMany({
-    where: { role: { in: ["ADMIN", "MODERATOR"] } },
-    select: { id: true },
-  });
-  for (const a of admins) {
-    await db.notification.create({
-      data: {
-        studentId: a.id,
-        title: "💬 رد جديد من طالب",
-        body: `${student.name} رد في محادثة: ${thread.subject}`.slice(0, 120),
-        link: `/admin/support`,
-      },
-    });
-  }
+  // replies travel inside the live chat — no bell for staff either; the
+  // pending-queue card on the admin home covers new conversations.
 
   revalidatePath("/support");
   revalidatePath("/admin/support");

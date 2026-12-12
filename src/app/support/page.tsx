@@ -69,25 +69,7 @@ export default async function SupportPage() {
             <p className="mt-1 text-sm text-muted">{STATUS_INFO[active.status].hint}</p>
           )}
 
-          <div className="mt-4 flex flex-col gap-3">
-            {active.messages.map((m) => (
-              <div
-                key={m.id}
-                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                  m.sender === "student"
-                    ? "self-end rounded-br-sm bg-primary text-primary-foreground"
-                    : "self-start rounded-bl-sm bg-border"
-                }`}
-              >
-                {m.body}
-                <span className={`mt-1 block text-[10px] ${m.sender === "student" ? "text-primary-foreground/70" : "text-muted"}`}>
-                  {m.sender === "student" ? "أنا" : "المستر"} · {formatTime(m.createdAt)}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {active.status === "OPEN" && (
+          {active.status === "OPEN" ? (
             <ChatClient
               threadId={active.id}
               initialMessages={active.messages.map((m) => ({
@@ -99,6 +81,21 @@ export default async function SupportPage() {
               replyAction={studentReplyAction}
               meIsStaff={false}
             />
+          ) : (
+            /* pending/rejected/closed — simple read-only list of what was sent */
+            <div className="mt-4 flex flex-col gap-3">
+              {active.messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`max-w-[85%] self-start rounded-2xl rounded-bl-sm bg-border px-4 py-2.5 text-sm leading-relaxed`}
+                >
+                  {m.body}
+                  <span className="mt-1 block text-[10px] text-muted">
+                    {m.sender === "student" ? "أنا" : "المستر"} · {formatTime(m.createdAt)}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
 
           {active.status !== "CLOSED" && (
