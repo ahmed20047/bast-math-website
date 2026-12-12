@@ -29,6 +29,7 @@ model Student {
   failedLogins  Int            @default(0)
   lockedUntil   DateTime? // 3 wrong passwords = locked 30 minutes
   role          Role           @default(STUDENT)
+  lastSeenAt    DateTime? // student presence — updated by the heartbeat endpoint
 
   createdAt     DateTime       @default(now())
   subscriptions Subscription[]
@@ -45,6 +46,7 @@ model Grade {
   slug     String     @unique
   name     String
   order    Int        @unique
+  isActive Boolean    @default(true) // admin-controlled: inactive = hidden from students, admin-only
   lessons  Lesson[]
   packages Package[]
   subscriptions Subscription[]

@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatDate, PACKAGE_LABELS } from "@/lib/format";
+import { formatDate, PACKAGE_LABELS, lastSeenLabel } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import {
@@ -52,14 +52,28 @@ export default async function AdminStudentsPage() {
       subscriptions: { include: { grade: true }, orderBy: { expiresAt: "desc" } },
       _count: { select: { lessonViews: true } },
     },
-    orderBy: { createdAt: "desc" },
+    // online students float to the top — that's who you want to see first
+    orderBy: [{ lastSeenAt: "desc" }, { createdAt: "desc" }],
   });
 
   const now = new Date();
+  // "online" = heartbeat within the last 90s (client pings every 30s)
+  const isOnline = (s: (typeof students)[number]) =>
+    !!s.lastSeenAt && now.getTime() - s.lastSeenAt.getTime() < 90_000;
+  const onlineCount = students.filter(isOnline).length;
 
   return (
     <div>
-      <h1 className="text-2xl font-black">الطلاب ({students.length})</h1>
+      <h1 className="text-2xl font-black">
+        الطلاب ({students.length.toLocaleString("ar-EG")})
+        <span className="mr-3 inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1 align-middle text-sm font-bold text-green-600 dark:text-green-400">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+          </span>
+          {onlineCount.toLocaleString("ar-EG")} أونلاين دلوقتي
+        </span>
+      </h1>
 
       <div className="mt-3">
         <a
@@ -74,20 +88,32 @@ export default async function AdminStudentsPage() {
         {students.map((student) => {
           const banned = student.bannedUntil !== null && student.bannedUntil > now;
           const locked = lockMinutes(student.lockedUntil);
+          const online = isOnline(student);
           return (
             <div key={student.id} className={`animate-fade-up rounded-2xl border bg-card p-5 ${banned ? "border-red-500/40" : "border-border"}`}>
               {/* identity row */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <Avatar
-                    studentId={student.id}
-                    avatarPath={student.avatarPath}
-                    name={student.name}
-                    size={32}
-                  />
+                  <div className="relative">
+                    <Avatar
+                      studentId={student.id}
+                      avatarPath={student.avatarPath}
+                      name={student.name}
+                      size={32}
+                    />
+                    <span
+                      title={online ? "أونلاين دلوقتي" : `آخر ظهور: ${lastSeenLabel(student.lastSeenAt)}`}
+                      className={`absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-card ${online ? "bg-green-500" : "bg-muted"}`}
+                    />
+                  </div>
                   <div>
                     <p className="font-black">
                       {student.name}
+                      {online && (
+                        <span className="mr-2 rounded-full bg-green-500/10 px-2.5 py-0.5 text-xs font-bold text-green-600 dark:text-green-400">
+                          ● أونلاين
+                        </span>
+                      )}
                       {banned && (
                         <span className="mr-2 rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-bold text-red-500">
                           🚫 محظور {isLifetime(student.bannedUntil) ? "مدى الحياة" : `حتى ${formatDate(student.bannedUntil!)}`}
@@ -100,6 +126,9 @@ export default async function AdminStudentsPage() {
                       )}
                     </p>
                     <p dir="ltr" className="text-sm text-muted">{student.phone}</p>
+                    <p className="text-xs text-muted">
+                      {online ? "🖱️ بيتصفح دلوقتي" : `🕓 آخر ظهور: ${lastSeenLabel(student.lastSeenAt)}`}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">

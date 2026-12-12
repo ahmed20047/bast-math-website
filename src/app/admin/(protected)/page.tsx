@@ -7,7 +7,7 @@ export default async function AdminHomePage() {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const weekStart = new Date(now.getTime() - 7 * 86400000);
 
-  const [pendingReceipts, studentsCount, activeSubs, gradesCount, monthReceipts, dailySignups, topLessons] =
+  const [pendingReceipts, studentsCount, activeSubs, gradesCount, monthReceipts, dailySignups, topLessons, onlineNow] =
     await Promise.all([
       db.receipt.count({ where: { status: "PENDING" } }),
       db.student.count(),
@@ -27,6 +27,8 @@ export default async function AdminHomePage() {
         })
       ),
       db.lessonView.groupBy({ by: ["lessonId"], _count: { _all: true }, orderBy: { _count: { lessonId: "desc" } }, take: 5 }),
+      // heartbeat within 90s = online right now
+      db.student.count({ where: { lastSeenAt: { gte: new Date(now.getTime() - 90_000) } } }),
     ]);
 
   const coupons = await db.coupon.findMany();
@@ -54,6 +56,7 @@ export default async function AdminHomePage() {
     { label: "طلاب مسجلين", value: studentsCount, href: "/admin/students" },
     { label: "اشتراكات نشطة", value: activeSubs, href: "/admin/students" },
     { label: "صفوف", value: gradesCount, href: "/admin/grades" },
+    { label: "🟢 أونلاين دلوقتي", value: onlineNow, href: "/admin/students" },
   ];
 
   return (
