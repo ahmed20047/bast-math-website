@@ -14,7 +14,7 @@ export default async function DashboardPage({
   const student = await requireStudent();
   const { uploaded, free } = await searchParams;
 
-  const [subscriptions, receipts, watchedCount, watchedByGrade, points, badges, allGrades] = await Promise.all([
+  const [subscriptions, receipts, watchedCount, watchedByGrade, points, badges, allGrades, myCertificates] = await Promise.all([
     db.subscription.findMany({
       where: { studentId: student.id },
       include: { grade: { include: { _count: { select: { lessons: true } } } } },
@@ -39,6 +39,11 @@ export default async function DashboardPage({
         lessons: { select: { id: true } },
         packages: { where: { isActive: true }, orderBy: { pricePiastres: "asc" }, take: 1 },
       },
+    }),
+    db.certificate.findMany({
+      where: { studentId: student.id },
+      orderBy: { createdAt: "desc" },
+      take: 10,
     }),
   ]);
 
@@ -120,6 +125,34 @@ export default async function DashboardPage({
           <Icon name="gear" size={28} /> إعدادات الحساب
         </Link>
       </div>
+
+      {/* my certificates — exam wins + admin-issued appreciation */}
+      {myCertificates.length > 0 && (
+        <section className="animate-fade-up rounded-2xl border border-primary/30 bg-primary/5 p-6">
+          <h2 className="text-xl font-black">🎖️ شهاداتي</h2>
+          <div className="mt-3 flex flex-col gap-2">
+            {myCertificates.map((cert) => (
+              <Link
+                key={cert.id}
+                href={`/verify/${cert.verifyCode}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm transition-transform hover:scale-[1.01]"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="text-xl">{cert.type === "EXAM" ? "🏆" : "🎖️"}</span>
+                  <b className="truncate">{cert.title}</b>
+                  <span className="truncate text-muted">— {cert.body}</span>
+                </span>
+                <span className="shrink-0 text-xs font-bold text-primary">شوفها وشاركها ←</span>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            كل شهادة ليها رابط رسمي — شاركها مع صحابك وأهلك 📱
+          </p>
+        </section>
+      )}
 
       {/* points & badges */}
       <section className="animate-fade-up rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6">

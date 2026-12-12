@@ -40,6 +40,8 @@ model Student {
   notifications Notification[]
   questions     LessonQuestion[]
   supportThreads SupportThread[]
+  examAttempts FinalExamAttempt[]
+  certificates Certificate[]
   pointsLog     PointsLog[]
 }
 
@@ -50,6 +52,7 @@ model Grade {
   order    Int        @unique
   isActive Boolean    @default(true) // admin-controlled: inactive = hidden from students, admin-only
   lessons  Lesson[]
+  finalExam FinalExam?
   packages Package[]
   subscriptions Subscription[]
 }
@@ -257,4 +260,65 @@ model Coupon {
   isActive        Boolean  @default(true)
   usedCount       Int      @default(0)
   createdAt       DateTime @default(now())
+}
+
+// ===== الامتحان الشامل (comprehensive final exam) =====
+// Admin-created exam over the whole grade curriculum: timed, graded on submit,
+// certificate auto-issued above the passing grade. One live exam per grade.
+model FinalExam {
+  id          String   @id @default(cuid())
+  gradeId     String   @unique
+  grade       Grade    @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  title       String
+  timeLimitMin Int      @default(30)
+  passPercent Int      @default(50) // at/above → certificate
+  isActive    Boolean  @default(false) // hidden from students until admin opens it
+  questions   FinalExamQuestion[]
+  attempts    FinalExamAttempt[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FinalExamQuestion {
+  id        String    @id @default(cuid())
+  examId    String
+  exam      FinalExam @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question  String
+  choices   String // JSON array: ["٢٥", "٣٥", …]
+  answer    Int // index into choices
+  order     Int @default(0)
+
+  @@index([examId, order])
+}
+
+model FinalExamAttempt {
+  id        String    @id @default(cuid())
+  examId    String
+  exam      FinalExam @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  score     Int // correct answers
+  total     Int
+  startedAt DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@unique([examId, studentId]) // one attempt per student
+  @@index([examId, score])
+}
+
+// ===== شهادة تقدير (appreciation certificates) =====
+// Admin can issue a branded certificate to any student on demand — manual
+// recognition beyond course completion — and final-exam passes get one
+// automatically. Certificate carries a public verification code.
+model Certificate {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type       String // "COMPLETION" | "EXAM" | "APPRECIATION" (manual)
+  title      String // e.g. "شهادة تفوق في الامتحان الشامل"
+  body       String // the reason line, e.g. "لحصوله على ٩٥٪ في امتحان الصف"
+  verifyCode String   @unique // public /verify/<code> page
+  createdAt  DateTime @default(now())
+
+  @@index([studentId])
 }

@@ -21,6 +21,8 @@ export default async function AdminLayout({
           { href: "/admin/support", label: "رسايل الطلاب" },
           { href: "/admin/grades", label: "الصفوف والدروس" },
           { href: "/admin/coupons", label: "الكوبونات" },
+          { href: "/admin/exams", label: "الامتحان الشامل" },
+          { href: "/admin/certificates", label: "الشهادات 🎖️" },
           { href: "/admin/reports", label: "تقارير الأهالي" },
           { href: "/admin/leaderboard", label: "المتصدّرين" },
           { href: "/admin/payments", label: "الإعدادات" },

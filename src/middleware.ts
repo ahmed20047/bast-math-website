@@ -62,6 +62,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/quiz") ||
     pathname.startsWith("/certificate") ||
     pathname.startsWith("/support") ||
+    pathname.startsWith("/exam") ||
     /^\/grades\/[^/]+\/subscribe$/.test(pathname)
   ) {
     if (!req.cookies.get("bast_student")?.value) {
@@ -92,6 +93,7 @@ export const config = {
     "/quiz/:path*",
     "/certificate/:path*",
     "/support/:path*",
+    "/exam/:path*",
     "/grades/:path/subscribe",
     // landing rewrite: every public page EXCEPT admin/login (staff auth),
     // APIs, Next internals, and the landing assets themselves
