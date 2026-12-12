@@ -2,6 +2,7 @@ import { requireStudent } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatTime } from "@/lib/format";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ChatClient } from "./ChatClient";
 import {
   openThreadAction,
   studentReplyAction,
@@ -87,17 +88,17 @@ export default async function SupportPage() {
           </div>
 
           {active.status === "OPEN" && (
-            <form action={studentReplyAction} className="mt-4 flex gap-2">
-              <input type="hidden" name="threadId" value={active.id} />
-              <input
-                name="body"
-                required
-                maxLength={1000}
-                placeholder="اكتب رسالتك…"
-                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 outline-none focus:border-primary"
-              />
-              <SubmitButton>إرسال</SubmitButton>
-            </form>
+            <ChatClient
+              threadId={active.id}
+              initialMessages={active.messages.map((m) => ({
+                id: m.id,
+                sender: m.sender as "student" | "staff",
+                body: m.body,
+                createdAt: m.createdAt.toISOString(),
+              }))}
+              replyAction={studentReplyAction}
+              meIsStaff={false}
+            />
           )}
 
           {active.status !== "CLOSED" && (

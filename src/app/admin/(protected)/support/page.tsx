@@ -3,6 +3,7 @@ import { requireStaff } from "@/lib/auth";
 import { formatTime } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ChatClient } from "@/app/support/ChatClient";
 import {
   acceptThreadAction,
   rejectThreadAction,
@@ -72,25 +73,40 @@ export default async function AdminSupportPage() {
 
               <p className="mt-3 font-bold">📌 {thread.subject}</p>
 
-              <div className="mt-3 flex flex-col gap-3">
-                {thread.messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                      m.sender === "student"
-                        ? "self-start rounded-bl-sm bg-border"
-                        : "self-end rounded-br-sm bg-primary text-primary-foreground"
-                    }`}
-                  >
-                    {m.body}
-                    <span className={`mt-1 block text-[10px] ${m.sender === "student" ? "text-muted" : "text-primary-foreground/70"}`}>
-                      {m.sender === "student" ? thread.student.name : "المستر"} · {formatTime(m.createdAt)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
               {isPending ? (
+                <div className="mt-3 flex flex-col gap-3">
+                  {thread.messages.map((m) => (
+                    <div key={m.id} className="max-w-[85%] self-start rounded-2xl rounded-bl-sm bg-border px-4 py-2.5 text-sm leading-relaxed">
+                      {m.body}
+                      <span className="mt-1 block text-[10px] text-muted">
+                        {thread.student.name} · {formatTime(m.createdAt)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <ChatClient
+                    threadId={thread.id}
+                    initialMessages={thread.messages.map((m) => ({
+                      id: m.id,
+                      sender: m.sender as "student" | "staff",
+                      body: m.body,
+                      createdAt: m.createdAt.toISOString(),
+                    }))}
+                    replyAction={staffReplyAction}
+                    meIsStaff={true}
+                  />
+                  <form action={staffCloseThreadAction} className="mt-3">
+                    <input type="hidden" name="threadId" value={thread.id} />
+                    <button className="text-xs text-muted underline hover:text-foreground">
+                      اتقفلت — اقفل المحادثة
+                    </button>
+                  </form>
+                </>
+              )}
+
+              {isPending && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   <form action={acceptThreadAction}>
                     <input type="hidden" name="threadId" value={thread.id} />
@@ -103,26 +119,6 @@ export default async function AdminSupportPage() {
                     </button>
                   </form>
                 </div>
-              ) : (
-                <>
-                  <form action={staffReplyAction} className="mt-4 flex gap-2">
-                    <input type="hidden" name="threadId" value={thread.id} />
-                    <input
-                      name="body"
-                      required
-                      maxLength={1000}
-                      placeholder="ردك للطالب…"
-                      className="w-full rounded-xl border border-border bg-background px-4 py-2.5 outline-none focus:border-primary"
-                    />
-                    <SubmitButton>إرسال</SubmitButton>
-                  </form>
-                  <form action={staffCloseThreadAction} className="mt-3">
-                    <input type="hidden" name="threadId" value={thread.id} />
-                    <button className="text-xs text-muted underline hover:text-foreground">
-                      اتقفلت — اقفل المحادثة
-                    </button>
-                  </form>
-                </>
               )}
             </div>
           );

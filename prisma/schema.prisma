@@ -167,6 +167,8 @@ model SupportThread {
   subject    String
   status     String   @default("PENDING") // PENDING | OPEN | REJECTED | CLOSED
   decidedBy  String?
+  typingSince DateTime? // live "other side is typing" flag (6s TTL, client-refreshed)
+  typingBy   String?   // "staff" | "student"
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   messages   SupportMessage[]
