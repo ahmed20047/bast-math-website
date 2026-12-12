@@ -63,7 +63,7 @@ export default async function AdminCertificatesPage({
                 className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3"
               >
                 <input type="hidden" name="studentId" value={s.id} />
-                <Avatar studentId={s.id} avatarPath={s.avatarPath} name={s.name} size={28} />
+                <Avatar studentId={s.id} avatarPath={s.avatarPath} name={s.name} size={32} />
                 <div className="min-w-0 flex-1">
                   <b className="truncate">{s.name}</b>
                   <p dir="ltr" className="text-xs text-muted">{s.phone}</p>
